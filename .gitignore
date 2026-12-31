@@ -1,0 +1,41 @@
+# Local SQLite databases & journals (NEVER commit personal memory data)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.db-shm
+*.db-wal
+*.journal.sqlite
+
+# Runtime state, user config, logs, and backups
+config.json
+server.pid
+*.pid
+*.log
+backups/
+
+# Local ONNX model cache & vaults
+models/
+vault/
+.obsidian/
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

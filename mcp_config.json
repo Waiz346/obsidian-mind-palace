@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "obsidian-memory": {
+      "command": "python",
+      "type": "stdio",
+      "args": [
+        "mcp_server.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "obsidian-memory",
+  "displayName": "Obsidian Mind Palace",
+  "version": "2.0.0",
+  "description": "Local-only shared long-term memory for Antigravity and Codex with an Obsidian Mind Palace vault, authority tiers, hybrid BM25 + MiniLM search, cited turns, and web dashboard.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Waiz346",
+    "url": "https://github.com/Waiz346"
+  },
+  "homepage": "https://github.com/Waiz346/obsidian-mind-palace",
+  "repository": "https://github.com/Waiz346/obsidian-mind-palace",
+  "suggestedPrompts": [
+    "Check my Mind Palace map and summarize active project milestones",
+    "Review pending Mind Palace sessions for flagged facts or corrections",
+    "Record an explicit rule in my Mind Palace preferences"
+  ]
+}

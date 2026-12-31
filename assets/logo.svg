@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="palaceGrad" x1="32" y1="28" x2="224" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="28" width="200" height="200" rx="44" fill="#141824" stroke="url(#palaceGrad)" stroke-width="10"/>
+  <path d="M128 58L66 90H190L128 58Z" fill="url(#palaceGrad)"/>
+  <rect x="74" y="98" width="108" height="10" rx="4" fill="#E5E7EB"/>
+  <rect x="82" y="114" width="16" height="58" rx="4" fill="#A78BFA"/>
+  <rect x="120" y="114" width="16" height="58" rx="4" fill="#5EEAD4"/>
+  <rect x="158" y="114" width="16" height="58" rx="4" fill="#A78BFA"/>
+  <rect x="66" y="178" width="124" height="14" rx="5" fill="url(#palaceGrad)"/>
+</svg>

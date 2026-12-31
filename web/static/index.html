@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Mind Palace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Mind Palace v2</span>
+        <span class="brand-sub">Local Shared Memory · Antigravity &amp; Codex</span>
+      </div>
+    </div>
+
+    <div class="telemetry-bar">
+      <div class="telemetry-item badge-active">
+        <span class="dot"></span>
+        <span id="daemon-status">Connected</span>
+      </div>
+      <div class="telemetry-item badge-memory" title="Low system footprint">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        <span id="ram-usage">RAM: ~16 MB</span>
+      </div>
+      <div class="telemetry-item badge-notes">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span id="note-count">0 Rooms</span>
+      </div>
+      <div class="telemetry-item badge-review" id="badge-review" title="Nightly local review queue">
+        <span id="review-status">Review: 0 flagged</span>
+      </div>
+      <div class="telemetry-item badge-compression" id="badge-compression" title="Memory auto-compression over time">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span id="compression-status">Auto: 25 max</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-sync" class="btn btn-primary" title="Scan & Sync Antigravity conversations">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span>Sync</span>
+      </button>
+      <button id="btn-compress" class="btn btn-secondary" title="Compress older memories into high-density synthesis">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        <span>Compress</span>
+      </button>
+      <button id="btn-settings" class="btn btn-secondary" title="Vault & System Settings">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Hybrid search (MiniLM + BM25)..." autocomplete="off">
+        <select id="search-scope" class="scope-select" title="Search scope">
+          <option value="all">All</option>
+          <option value="rooms">Rooms</option>
+          <option value="projects">Projects</option>
+          <option value="rules">Rules</option>
+          <option value="logs">Logs</option>
+        </select>
+      </div>
+
+      <!-- Navigation tabs -->
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="rooms">Rooms</button>
+        <button class="tab-btn" data-tab="projects">Projects</button>
+        <button class="tab-btn" data-tab="rules">Rules</button>
+        <button class="tab-btn" data-tab="antigravity">AGY</button>
+        <button class="tab-btn" data-tab="codex">Codex</button>
+        <button class="tab-btn" data-tab="archives">Logs</button>
+        <button class="tab-btn" data-tab="review">Review</button>
+        <button class="tab-btn" data-tab="graph">Graph</button>
+      </nav>
+
+      <!-- Note List Container -->
+      <div class="note-list-container">
+        <div id="search-results-pane" class="results-pane hidden"></div>
+        <div id="notes-list" class="notes-list">
+          <div class="loading-spinner">Loading notes...</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="content-workspace">
+      <!-- Graph Canvas View -->
+      <div id="graph-view" class="workspace-view hidden">
+        <div class="graph-toolbar">
+          <div class="graph-legend">
+            <span class="legend-dot dot-hub"></span> Map
+            <span class="legend-dot dot-pref"></span> Explicit Rules
+            <span class="legend-dot dot-topic"></span> Distilled Rooms
+            <span class="legend-dot dot-ag"></span> Antigravity
+            <span class="legend-dot dot-codex"></span> Codex
+          </div>
+          <div class="graph-controls">
+            <button id="btn-reset-graph" class="btn btn-sm">Reset View</button>
+            <button id="btn-toggle-labels" class="btn btn-sm">Labels</button>
+          </div>
+        </div>
+        <canvas id="graph-canvas"></canvas>
+      </div>
+
+      <!-- Note Reader View -->
+      <div id="note-view" class="workspace-view">
+        <div class="note-header">
+          <div class="breadcrumbs">
+            <span id="note-folder">Root</span> / <span id="note-title" class="current-title">00_Map</span>
+          </div>
+          <div class="note-actions">
+            <button id="btn-edit-note" class="btn btn-sm">Edit Note</button>
+            <button id="btn-open-obsidian" class="btn btn-sm btn-accent" title="Open in Obsidian application">Open in Obsidian</button>
+          </div>
+        </div>
+
+        <div class="note-container">
+          <div id="note-rendered" class="markdown-body">
+            <!-- Rendered markdown content -->
+          </div>
+          <div id="note-editor" class="editor-pane hidden">
+            <textarea id="editor-textarea" spellcheck="false"></textarea>
+            <div class="editor-footer">
+              <button id="btn-save-note" class="btn btn-primary">Save Changes</button>
+              <button id="btn-cancel-edit" class="btn btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Obsidian Memory Settings</h3>
+        <button id="btn-close-settings" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="conf-vault-path">Obsidian Vault Directory:</label>
+          <input type="text" id="conf-vault-path" spellcheck="false">
+          <small>Path to your Obsidian Vault root folder.</small>
+        </div>
+        <div class="form-group">
+          <label for="conf-web-port">Web Interface Port:</label>
+          <input type="number" id="conf-web-port" value="3850">
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:12px;">
+          <input type="checkbox" id="conf-auto-sync" checked style="width:auto; cursor:pointer;">
+          <label for="conf-auto-sync" style="margin:0; cursor:pointer; font-size:12px;">Auto-sync after each prompt (Real-time memory)</label>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+          <input type="checkbox" id="conf-compression-enabled" checked style="width:auto; cursor:pointer;">
+          <label for="conf-compression-enabled" style="margin:0; cursor:pointer; font-size:12px;">Enable threshold memory compression over time</label>
+        </div>
+        <div class="form-row" style="display:flex; gap:12px; margin-top:10px;">
+          <div class="form-group" style="flex:1;">
+            <label for="conf-threshold-notes">Note Threshold:</label>
+            <input type="number" id="conf-threshold-notes" value="25" min="5" max="200">
+            <small>Trigger when notes exceed count.</small>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label for="conf-older-than-days">Age Threshold (Days):</label>
+            <input type="number" id="conf-older-than-days" value="14" min="1" max="180">
+            <small>Compress older than days.</small>
+          </div>
+        </div>
+        <div class="system-specs">
+          <h4>Memory & Resource Footprint</h4>
+          <div class="specs-grid">
+            <div class="spec-card">
+              <div class="spec-val" id="spec-ram">16 MB</div>
+              <div class="spec-lbl">Process RAM</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-val" id="spec-db">0 MB</div>
+              <div class="spec-lbl">Index DB Size</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-val">0 %</div>
+              <div class="spec-lbl">Idle CPU</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn btn-primary">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
