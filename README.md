@@ -78,7 +78,7 @@ python scripts/download_model.py
 python install.py --doctor
 ```
 
-On the 14-query synthetic project benchmark (`python benchmark_memory.py --synthetic`), stemmed BM25 and Hybrid MiniLM + BM25 both achieve `1.000` Recall@5 and `1.000` MRR@5, with cached full-vault hybrid queries completing in ~130 to 165 ms across ~1,000 notes (~18 to 31 MB process RAM).
+Run `python benchmark_memory.py --synthetic` to check the 14 synthetic project queries. Inspect `hybrid.backend_queries` alongside Recall@5 and MRR@5. A run with `minilm: 0` used the lexical fallback throughout and cannot validate embedding quality.
 
 ### 3. Optional: schedule nightly offline compression and review
 

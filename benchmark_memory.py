@@ -68,10 +68,12 @@ SYNTHETIC_CASES: List[Tuple[str, str]] = [
 
 def _score_cases(index: MemoryIndexer, cases: List[Tuple[str, str]]) -> dict:
     metrics = {}
+    backend_counts = {"minilm": 0, "bm25_fallback": 0}
     for name, search_fn in [("bm25", index.lexical), ("hybrid", index.search)]:
         ranks = []
+        options = {"backend_counts": backend_counts} if name == "hybrid" else {}
         for query, target in cases:
-            paths = [r["rel_path"] for r in search_fn(query, 5, "projects")]
+            paths = [r["rel_path"] for r in search_fn(query, 5, "projects", **options)]
             expected = f"02_Projects/{target}.md"
             ranks.append(paths.index(expected) + 1 if expected in paths else 0)
         total = max(1, len(cases))
@@ -81,6 +83,7 @@ def _score_cases(index: MemoryIndexer, cases: List[Tuple[str, str]]) -> dict:
             mrr5=round(sum(1 / r for r in ranks if r) / total, 4),
             misses=[q for (q, _), r in zip(cases, ranks) if not r],
         )
+    metrics["hybrid"]["backend_queries"] = backend_counts
     return metrics
 
 

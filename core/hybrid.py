@@ -194,7 +194,7 @@ def dense(index, query, scope):
     return [item for _, item in sorted(results, key=lambda pair: -pair[0])]
 
 
-def hybrid(index, query, limit, scope):
+def hybrid(index, query, limit, scope, *, backend_counts=None):
     if not query.strip() or limit < 1:
         return []
     lexical = index.lexical(query, max(20, limit), scope)
@@ -206,7 +206,11 @@ def hybrid(index, query, limit, scope):
         status(index, "vectors", "MiniLM online")
     except Exception as exc:
         status(index, "vectors", "BM25 fallback: " + type(exc).__name__)
+        if backend_counts is not None:
+            backend_counts["bm25_fallback"] += 1
         return (lexical or partial)[:limit]
+    if backend_counts is not None:
+        backend_counts["minilm"] += 1
     scores, items = {}, {}
     for weight, ranked in [(1.2, lexical), (1, semantic), (0.35, partial)]:
         for rank, item in enumerate(ranked):

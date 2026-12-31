@@ -7,6 +7,7 @@ from typing import Dict, List, Any, Optional
 
 from .base import BaseAgentParser, clean_text, extract_topics, extract_preferences
 from ..policy import REVIEW_PREFIX, internal_message, review_session
+from ..vault_manager import scrub_secrets
 
 class CodexParser(BaseAgentParser):
     def __init__(self, codex_dir: Optional[str] = None):
@@ -216,11 +217,11 @@ class CodexParser(BaseAgentParser):
 
         summary_parts = []
         if user_requests:
-            summary_parts.append(f"User requested: {user_requests[0][:150]}")
+            summary_parts.append(f"User requested: {scrub_secrets(user_requests[0])[:150]}")
         if len(user_requests) > 1:
-            summary_parts.append(f"Follow-ups included: {user_requests[1][:100]}")
+            summary_parts.append(f"Follow-ups included: {scrub_secrets(user_requests[1])[:100]}")
         if agent_responses:
-            summary_parts.append(f"Outcome: {agent_responses[-1][:200]}")
+            summary_parts.append(f"Outcome: {scrub_secrets(agent_responses[-1])[:200]}")
         summary = " | ".join(summary_parts) if summary_parts else f"Codex session: {title}"
 
         return {

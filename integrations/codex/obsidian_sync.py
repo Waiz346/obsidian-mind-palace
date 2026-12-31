@@ -18,7 +18,7 @@ from core.config import load_config
 from core.indexer import MemoryIndexer
 from core.parsers.codex import CodexParser
 from core.shared import ingest, now, status
-from core.vault_manager import VaultManager
+from core.vault_manager import VaultManager, scrub_secrets
 
 
 def sync(event: dict) -> None:
@@ -36,7 +36,7 @@ def sync(event: dict) -> None:
         return
     answer = event.get("last_assistant_message")
     if answer:
-        data["summary"] = data["summary"].split(" | Outcome:")[0] + " | Outcome: " + str(answer)[:600]
+        data["summary"] = data["summary"].split(" | Outcome:")[0] + " | Outcome: " + scrub_secrets(str(answer))[:600]
         if data["turns"] and data["turns"][-1][1] == "user":
             data["turns"].append((now(), "assistant", str(answer)))
     vault = VaultManager(cfg["vault_path"])

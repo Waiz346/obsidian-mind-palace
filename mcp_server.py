@@ -15,6 +15,7 @@ from core.vault_manager import (
     PALACE_WINGS,
     MAP_FILENAME,
     sanitize_filename,
+    scrub_secrets,
     infer_authority,
     get_room_capacity,
 )
@@ -309,9 +310,9 @@ def handle_tools_call(msg_id: Any, params: dict):
     elif name == "upsert_room_note":
         rel_path = args.get("rel_path", "")
         content = args.get("content", "")
-        section = args.get("section", "")
+        section = scrub_secrets(args.get("section", ""))
         summary = args.get("summary", "")
-        title = args.get("title", "")
+        title = scrub_secrets(args.get("title", ""))
         try:
             saved_rel = vault_mgr.upsert_room_note(
                 rel_path=rel_path,
@@ -354,6 +355,10 @@ def handle_tools_call(msg_id: Any, params: dict):
         if folder not in PALACE_WINGS:
             folder = "01_Explicit_Rules"
 
+        if scrub_secrets(title) != title:
+            send_response({"jsonrpc": "2.0", "id": msg_id, "result": {
+                "isError": True, "content": [{"type": "text", "text": "Use a title without credentials."}]}})
+            return
         fname = f"{sanitize_filename(title).lower().replace(' ', '_')}.md"
         rel_path = f"{folder}/{fname}"
         saved_rel = vault_mgr.upsert_room_note(

@@ -47,6 +47,9 @@ WING_CHAR_LIMITS: Dict[str, int] = {
 }
 
 _SECRET_PATTERNS = [
+    # Scrub all lines of a key, including a preview truncated before the end marker.
+    (re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----.*?"
+                r"(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----|\Z)", re.S), "[REDACTED]"),
     # Bearer / Authorization tokens
     (re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]{12,}=*", re.IGNORECASE), r"\1[REDACTED]"),
     # Well-known API key prefixes (OpenAI, Gemini/Google, GitHub, AWS, Slack, Stripe)
@@ -55,9 +58,24 @@ _SECRET_PATTERNS = [
     (re.compile(r"([?&](?:api[_-]?key|access[_-]?token|auth[_-]?token|token|secret|password|passwd|sig|signature|x-amz-signature|x-amz-security-token|key)=)([^&\s\"')]+)", re.IGNORECASE), r"\1[REDACTED]"),
     # URL userinfo (https://user:pass@host)
     (re.compile(r"(https?://)([^/\s:@]+:[^/\s@]+)(@)", re.IGNORECASE), r"\1[REDACTED]\3"),
-    # Key=Value or Key: Value credential assignments (env vars, CLI flags, JSON/YAML)
-    (re.compile(r"(\b(?:api[_-]?key|apikey|access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key|private[_-]?key|jwt[_-]?secret|password|passwd|honcho_api_key|gemini_api_key|openai_api_key)\b\s*[:=]\s*['\"]?)([^\s'\",;}{&]{6,})", re.IGNORECASE), r"\1[REDACTED]"),
 ]
+
+# Match quoted keys and values containing spaces or escapes. Leave the rest of
+# a JSON object intact. Bare assignments stop at a delimiter or whitespace.
+_ASSIGNMENT = re.compile(
+    r"""(\b(?:[a-z0-9]+[_-]){0,8}(?:api[_-]?key|(?:access|auth|refresh)?token|"""
+    r"""(?:client|jwt)?secret|secret[_-]?(?:access[_-]?)?key|"""
+    r"""private[_-]?key|password|passwd)\b["']?[ \t]*[:=][ \t]*)"""
+    r"""(?:"(?:\\.|[^"\\\r\n])*(?:"|(?=\r?\n|\Z))|'(?:\\.|[^'\\\r\n])*(?:'|(?=\r?\n|\Z))|[^\s"',;}{&]+)""",
+    re.I,
+)
+
+
+def _mask_assignment(match):
+    prefix = match[1]
+    first = match[0][len(prefix)]
+    quote = first if first in ("'", '"') else ""
+    return prefix + quote + "[REDACTED]" + quote
 
 
 def scrub_secrets(text: str) -> str:
@@ -67,7 +85,7 @@ def scrub_secrets(text: str) -> str:
     cleaned = text
     for pattern, repl in _SECRET_PATTERNS:
         cleaned = pattern.sub(repl, cleaned)
-    return cleaned
+    return _ASSIGNMENT.sub(_mask_assignment, cleaned)
 
 
 def get_room_capacity(rel_path: str, content: str) -> Dict[str, Any]:
@@ -208,12 +226,12 @@ class VaultManager:
         """
         cid = data.get("conversation_id", "")
         agent = data.get("agent", "antigravity")
-        title = data.get("title", "Conversation")
+        title = scrub_secrets(data.get("title", "Conversation"))
         date_str = data.get("date", datetime.now().strftime("%Y-%m-%d"))
         summary = scrub_secrets(data.get("summary", ""))
         topics = data.get("topics", [])
         user_requests = [scrub_secrets(r) for r in data.get("user_requests", [])]
-        files_touched = data.get("files_touched", [])
+        files_touched = [scrub_secrets(f) for f in data.get("files_touched", [])]
         commands_run = [scrub_secrets(c) for c in data.get("commands_run", [])]
         step_count = data.get("step_count", 0)
 
@@ -296,6 +314,10 @@ class VaultManager:
         clean_rel = rel_path.replace("\\", "/").lstrip("/")
         if not clean_rel.endswith(".md"):
             clean_rel += ".md"
+        if scrub_secrets(clean_rel[:-3]) != clean_rel[:-3]:
+            raise ValueError("Use a room filename without credentials.")
+        title = scrub_secrets(title)
+        section = scrub_secrets(section)
 
         wing = clean_rel.split("/")[0] if "/" in clean_rel else ""
         if wing not in PALACE_WINGS or clean_rel.count("/") != 1:

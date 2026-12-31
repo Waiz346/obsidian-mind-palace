@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Dict, List, Any, Optional
 
 from .base import BaseAgentParser, clean_text, extract_topics, extract_preferences
+from ..vault_manager import scrub_secrets
 
 class AntigravityParser(BaseAgentParser):
     def __init__(self, antigravity_dir: Optional[str] = None):
@@ -131,7 +132,7 @@ class AntigravityParser(BaseAgentParser):
 
         title = session_meta.get("title")
         if not title and user_requests:
-            first_q = user_requests[0].split("\n")[0].strip()
+            first_q = scrub_secrets(user_requests[0]).split("\n")[0].strip()
             title = first_q[:60] if first_q else f"Session {cid[:8]}"
         if not title:
             title = f"Conversation {cid[:8]}"
@@ -152,11 +153,11 @@ class AntigravityParser(BaseAgentParser):
 
         summary_parts = []
         if user_requests:
-            summary_parts.append(f"User requested: {user_requests[0][:150]}")
+            summary_parts.append(f"User requested: {scrub_secrets(user_requests[0])[:150]}")
         if len(user_requests) > 1:
-            summary_parts.append(f"Follow-ups included: {user_requests[1][:100]}")
+            summary_parts.append(f"Follow-ups included: {scrub_secrets(user_requests[1])[:100]}")
         if agent_responses:
-            summary_parts.append(f"Outcome: {agent_responses[-1][:200]}")
+            summary_parts.append(f"Outcome: {scrub_secrets(agent_responses[-1])[:200]}")
         summary = " | ".join(summary_parts) if summary_parts else "Discussion and code assistance."
 
         return {

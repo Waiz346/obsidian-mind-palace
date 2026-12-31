@@ -243,9 +243,10 @@ class MemoryIndexer:
     def scope_filter(self, scope):
         return scope_sql(scope, SCOPE_PREFIXES)
 
-    def search(self, query, limit=10, scope="all"):
+    def search(self, query, limit=10, scope="all", *, backend_counts=None):
         from .hybrid import hybrid
-        return hybrid(self, normalized_query(query), limit, (scope or "all").strip().lower())
+        return hybrid(self, normalized_query(query), limit, (scope or "all").strip().lower(),
+                      backend_counts=backend_counts)
 
     def _run_fts(self, fts_expr: str, scope: str, limit: int) -> List[Dict[str, Any]]:
         clause, params = self.scope_filter(scope)

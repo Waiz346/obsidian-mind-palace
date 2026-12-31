@@ -283,6 +283,8 @@ class MemoryAPIHandler(BaseHTTPRequestHandler):
                 return self.send_error_json("Missing rel_path or content")
 
             clean_rel = str(rel_path).lstrip("/\\").replace("\\", "/")
+            if scrub_secrets(clean_rel) != clean_rel:
+                return self.send_error_json("Use a filename without credentials.")
             target = (vault_mgr.vault_path / clean_rel).resolve()
             try:
                 target.relative_to(vault_mgr.vault_path.resolve())

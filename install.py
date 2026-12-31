@@ -58,7 +58,31 @@ def init_vault(vault_path: Path) -> None:
     print(f"[install] Vault initialized at {vault_path} ({seeded} starter room(s) seeded).")
 
 
+def read_settings(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        raise ValueError(f"Cannot read existing {path.name}. Repair it before installing.") from None
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected a JSON object in {path.name}. Existing file preserved.")
+    return data
+
+
+def read_hooks(path: Path) -> dict:
+    data = read_settings(path)
+    hooks = data.setdefault("hooks", {})
+    if not isinstance(hooks, dict) or not isinstance(hooks.setdefault("Stop", []), list):
+        raise ValueError("Unexpected hooks.json structure. Existing file preserved.")
+    return data
+
+
 def install_antigravity(target_dir: Path, vault_path: Path, py_cmd: str) -> None:
+    if target_dir.resolve() == REPO_ROOT:
+        raise ValueError("Choose a plugin installation directory separate from the source directory.")
+    cfg_file = target_dir / "config.json"
+    existing_cfg = read_settings(cfg_file)
     target_dir.mkdir(parents=True, exist_ok=True)
     for name in PLUGIN_ITEMS:
         src = REPO_ROOT / name
@@ -93,19 +117,14 @@ def install_antigravity(target_dir: Path, vault_path: Path, py_cmd: str) -> None
     (target_dir / "hooks.json").write_text(json.dumps(hooks_cfg, indent=2) + "\n", encoding="utf-8")
 
     # Preserve existing user config.json while updating vault_path if requested
-    cfg_file = target_dir / "config.json"
-    existing_cfg = {}
-    if cfg_file.is_file():
-        try:
-            existing_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
-        except Exception:
-            existing_cfg = {}
     existing_cfg["vault_path"] = str(vault_path)
     cfg_file.write_text(json.dumps(existing_cfg, indent=2) + "\n", encoding="utf-8")
     print(f"[install] Installed Antigravity plugin at {target_dir}")
 
 
 def install_codex(codex_dir: Path, plugin_dir: Path, py_cmd: str) -> None:
+    hooks_file = codex_dir / "hooks.json"
+    hooks_data = read_hooks(hooks_file)
     codex_dir.mkdir(parents=True, exist_ok=True)
     sync_dst = codex_dir / "obsidian_sync.py"
     shutil.copy2(CODEX_SYNC_SRC, sync_dst)
@@ -120,15 +139,7 @@ def install_codex(codex_dir: Path, plugin_dir: Path, py_cmd: str) -> None:
         print(f"[install] Updated {agents_md}")
 
     # Safely merge Stop hook into ~/.codex/hooks.json without clobbering existing hooks
-    hooks_file = codex_dir / "hooks.json"
-    hooks_data = {"hooks": {}}
-    if hooks_file.is_file():
-        try:
-            hooks_data = json.loads(hooks_file.read_text(encoding="utf-8"))
-        except Exception:
-            hooks_data = {"hooks": {}}
-    hooks_map = hooks_data.setdefault("hooks", {})
-    stop_list = hooks_map.setdefault("Stop", [])
+    stop_list = hooks_data["hooks"]["Stop"]
     sync_posix = sync_dst.as_posix()
     py_bin = "python3" if (sys.platform != "win32" and shutil.which("python3")) else "python.exe" if sys.platform == "win32" else "python"
     hook_cmd = f'{py_bin} -B "{sync_posix}"'
@@ -266,6 +277,10 @@ def main() -> int:
         parser.print_help()
         return 0
 
+    # Preflight both destinations before --all changes either of them.
+    if args.all:
+        read_settings(plugin_dir / "config.json")
+        read_hooks(codex_dir / "hooks.json")
     if args.all or args.init_vault:
         init_vault(vault_path)
     if args.all or args.antigravity:

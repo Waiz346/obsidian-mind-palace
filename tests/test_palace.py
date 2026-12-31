@@ -453,12 +453,39 @@ class TestPalace(unittest.TestCase):
         self.assertEqual(metrics["bm25"]["recall5"], 1.0)
         self.assertEqual(metrics["bm25"]["mrr5"], 1.0)
         self.assertEqual(metrics["hybrid"]["recall5"], 1.0)
+        self.assertEqual(metrics["hybrid"]["backend_queries"], {"minilm": 0, "bm25_fallback": 14})
 
         starter_target = self.root / "starter_vault"
         install.init_vault(starter_target)
         self.assertTrue((starter_target / "00_Map.md").is_file())
         self.assertTrue((starter_target / "01_Explicit_Rules/agent_protocols.md").is_file())
         self.assertTrue((starter_target / "02_Projects/example_service.md").is_file())
+
+
+    def test_installer_preserves_unreadable_settings(self):
+        for filename, installer in (("config.json", install.install_antigravity),
+                                    ("hooks.json", install.install_codex)):
+            target = self.root / filename.split(".")[0]
+            target.mkdir()
+            existing = target / filename
+            for payload in ('{"unfinished":', '[]'):
+                existing.write_text(payload, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    installer(target, self.root / "destination", sys.executable)
+                self.assertEqual(existing.read_text(encoding="utf-8"), payload)
+                self.assertEqual(list(target.iterdir()), [existing])
+
+    def test_installer_preserves_unrelated_hooks(self):
+        target = self.root / "codex"
+        target.mkdir()
+        settings = target / "hooks.json"
+        existing = {"hooks": [{"type": "command", "command": "demo"}]}
+        settings.write_text(json.dumps({"hooks": {"Stop": [existing]}}), encoding="utf-8")
+        for _ in range(2):
+            install.install_codex(target, self.root / "plugin", sys.executable)
+        hooks = json.loads(settings.read_text(encoding="utf-8"))["hooks"]["Stop"]
+        self.assertEqual(len(hooks), 2)
+        self.assertEqual(hooks[1], existing)
 
 
 if __name__ == "__main__":
